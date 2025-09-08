@@ -33,7 +33,6 @@ contract TheBugs is
     struct SpeciesData {
         string name;
         string description;
-        string image;
         Stats baseStats;
     }
 
@@ -47,7 +46,8 @@ contract TheBugs is
     bytes32 public constant COMPETITION_ROLE = keccak256("COMPETITION_ROLE");
     bytes32 public constant UPGRADER_ROLE = keccak256("UPGRADER_ROLE");
 
-    uint public constant SPECIES_COUNT = 3; // TODO: change
+    uint public constant SPECIES_COUNT = 5; // TODO: change
+    uint public constant SUBSPECIES_COUNT = 5; // TODO: change
 
     mapping(uint => SpeciesData) public speciesDatas;
     mapping(uint => BugData) public bugDatas;
@@ -60,15 +60,19 @@ contract TheBugs is
     uint private constant BASE_ATTRIBUTES_TOTAL = 25;
     uint private constant PRECISION = 10000;
 
+    string baseUri;
+
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() initializer {}
 
-    function initialize() initializer public {
+    function initialize(string calldata baseUri_) initializer public {
         __AccessControl_init();
         __AccessControlEnumerable_init();
         __ERC721_init("The Bugs", "BUGS");
         __ERC721Enumerable_init();
         __UUPSUpgradeable_init();
+
+        baseUri = baseUri_;
 
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(DATA_SETTER_ROLE, msg.sender);
@@ -114,6 +118,12 @@ contract TheBugs is
         string memory name;
         string memory description;
         string memory rarity = rarityToString(calculateRarity(tokenId));
+        string memory image = string.concat(
+            baseUri, "/",
+            _getSpeciesId(tokenId).toString(), "/",
+            _getSubspeciesId(tokenId).toString(), "-",
+            uint(calculateRarity(tokenId)).toString(), ".png"
+        );
         if (bytes(bug.name).length == 0) {
             name = string.concat(rarity, " ", species.name);
             description = species.description;
@@ -126,7 +136,7 @@ contract TheBugs is
                 '"name": "', name, '",',
                 '"species": "', species.name, '",',
                 '"description": "', description, '",',
-                '"image": "', species.image, '",',
+                '"image": "', image ,'",',
                 '"attributes":', _makeBugAttributesJson(bug, rarity, tokenId),
             '}'
         );
@@ -227,6 +237,10 @@ contract TheBugs is
 
     function _getSpeciesId(uint tokenId) private pure returns (uint) {
         return uint(keccak256(abi.encodePacked(tokenId, "SPECIES"))) % SPECIES_COUNT;
+    }
+
+    function _getSubspeciesId(uint tokenId) private pure returns (uint) {
+        return uint(keccak256(abi.encodePacked(tokenId, "SUBSPECIES"))) % SUBSPECIES_COUNT;
     }
 
     function _makeBoolAttributeJson(string memory name, bool value) private pure returns (string memory) {

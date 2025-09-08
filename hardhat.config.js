@@ -11,18 +11,18 @@ task("deploy-test", "Deploys TheBugs contracts for testing")
   .setAction(async (taskArgs) => {
     await hre.run('compile');
 
-    const msgSender = (await hre.ethers.getSigners())[0].address
+    const msgSender = (await hre.ethers.getSigners())[0].address;
 
     const TheBugs = await ethers.getContractFactory("TheBugs");
-    const theBugs = await upgrades.deployProxy(TheBugs, []);
-    await theBugs.waitForDeployment()
+    const theBugs = await upgrades.deployProxy(TheBugs, ["ipfs://bafybeibru5j7ysvfiiqx3w7onnedhhkcggy4sq2tfdi27qlzjp7mfpf7pq"]);
+    await theBugs.waitForDeployment();
     const theBugsAddress = await theBugs.getAddress();
 
     console.log("TheBugs deployed to: ", theBugsAddress);
 
     const BugMinter = await ethers.getContractFactory("BugMinter");
     const bugMinter = await upgrades.deployProxy(BugMinter, [theBugsAddress, msgSender]);
-    await bugMinter.waitForDeployment()
+    await bugMinter.waitForDeployment();
     const bugMinterAddress = await bugMinter.getAddress();
 
     console.log("BugMinter deployed to: ", bugMinterAddress);
@@ -41,59 +41,56 @@ task("set-all-data", "Catches a bug for you")
     const TheBugs = await ethers.getContractFactory("TheBugs");
     const theBugs = TheBugs.attach(theBugsAddress);
 
-    const setTx0 = await theBugs.setSpeciesData(
-      0,
-      {
-        name: "Coperpillar",
-        description: "Figths crime",
-        image: "ipfs://QmRTsj3pKswas1zeUqAtzCTn94vUECu78eVv2DNcaTKFjs",
-        baseStats: {
-          intelligence: 3,
-          nimbleness: 2,
-          strength: 6,
-          endurance: 4,
-          charisma: 5,
-          talent: 5
-        }
-      }
-    );
-    await setTx0.wait();
+    // const setTx0 = await theBugs.setSpeciesData(
+    //   0,
+    //   {
+    //     name: "Coperpillar",
+    //     description: "Figths crime",
+    //     baseStats: {
+    //       intelligence: 3,
+    //       nimbleness: 2,
+    //       strength: 6,
+    //       endurance: 4,
+    //       charisma: 5,
+    //       talent: 5
+    //     }
+    //   }
+    // );
+    // await setTx0.wait();
 
-    const setTx1 = await theBugs.setSpeciesData(
-      1,
-      {
-        name: "Waspassin",
-        description: "Eliminates targets",
-        image: "ipfs://QmRvw9saBJnBdVFUjMUJEeU9aXGd74iue4YkP2aLHeaaQ2",
-        baseStats: {
-          intelligence: 6,
-          nimbleness: 4,
-          strength: 4,
-          endurance: 4,
-          charisma: 2,
-          talent: 5
-        }
-      }
-    );
-    await setTx1.wait();
+    // const setTx1 = await theBugs.setSpeciesData(
+    //   1,
+    //   {
+    //     name: "Waspassin",
+    //     description: "Eliminates targets",
+    //     baseStats: {
+    //       intelligence: 6,
+    //       nimbleness: 4,
+    //       strength: 4,
+    //       endurance: 4,
+    //       charisma: 2,
+    //       talent: 5
+    //     }
+    //   }
+    // );
+    // await setTx1.wait();
 
-    const setTx2 = await theBugs.setSpeciesData(
-      2,
-      {
-        name: "Fiddle Cricket",
-        description: "Plays violin",
-        image: "ipfs://QmPkNKSaSriDSsFaz8eS5gzhepNMAgFiXtecR8Q5LcpfvN",
-        baseStats: {
-          intelligence: 5,
-          nimbleness: 3,
-          strength: 2,
-          endurance: 2,
-          charisma: 6,
-          talent: 7
-        }
-      }
-    );
-    await setTx2.wait();
+    // const setTx2 = await theBugs.setSpeciesData(
+    //   2,
+    //   {
+    //     name: "Fiddle Cricket",
+    //     description: "Plays violin",
+    //     baseStats: {
+    //       intelligence: 5,
+    //       nimbleness: 3,
+    //       strength: 2,
+    //       endurance: 2,
+    //       charisma: 6,
+    //       talent: 7
+    //     }
+    //   }
+    // );
+    // await setTx2.wait();
 
     // const setTx3 = await theBugs.setSpeciesData(
     //   3,
@@ -105,15 +102,22 @@ task("set-all-data", "Catches a bug for you")
     // );
     // await setTx3.wait();
 
-    // const setTx4 = await theBugs.setSpeciesData(
-    //   4,
-    //   {
-    //     name: "Maffhopper",
-    //     description: "Does shady business",
-    //     image: "ipfs://QmU9tEWtAxaMRjeHP5h8pcA431psZP9N1c4mz2YsqfSWeM"
-    //   }
-    // );
-    // await setTx4.wait();
+    const setTx4 = await theBugs.setSpeciesData(
+      4,
+      {
+        name: "Maffhopper",
+        description: "Does shady business",
+        baseStats: {
+          intelligence: 7,
+          nimbleness: 3,
+          strength: 3,
+          endurance: 3,
+          charisma: 7,
+          talent: 2
+        }
+      }
+    );
+    await setTx4.wait();
 
     // const setTx5 = await theBugs.setSpeciesData(
     //   5,
@@ -135,45 +139,73 @@ task("set-all-data", "Catches a bug for you")
     // );
     // await setTx6.wait();
 
-    // const setTx7 = await theBugs.setSpeciesData(
-    //   7,
-    //   {
-    //     name: "Discofly",
-    //     description: "Shakes his disco ball",
-    //     image: "ipfs://QmTkmL49Vka86PcXah5be1c6PWFxJLgLKj63MVkaphLkfh"
-    //   }
-    // );
-    // await setTx7.wait();
+    const setTx7 = await theBugs.setSpeciesData(
+      2,
+      {
+        name: "Discofly",
+        description: "Shakes his disco ball",
+        baseStats: {
+          intelligence: 2,
+          nimbleness: 4,
+          strength: 2,
+          endurance: 4,
+          charisma: 7,
+          talent: 6
+        }
+      }
+    );
+    await setTx7.wait();
 
-    // const setTx8 = await theBugs.setSpeciesData(
-    //   8,
-    //   {
-    //     name: "Lady Bug",
-    //     description: "Do not confuse with ladybug",
-    //     image: "ipfs://QmPpEHcvtPPMGNmbTM6XgXo84oRb4FgLt6WnazJAMQAW3H"
-    //   }
-    // );
-    // await setTx8.wait();
+    const setTx8 = await theBugs.setSpeciesData(
+      3,
+      {
+        name: "Lady Bug",
+        description: "Do not confuse with ladybug",
+        baseStats: {
+          intelligence: 3,
+          nimbleness: 6,
+          strength: 3,
+          endurance: 3,
+          charisma: 7,
+          talent: 3
+        }
+      }
+    );
+    await setTx8.wait();
 
-    // const setTx9 = await theBugs.setSpeciesData(
-    //   9,
-    //   {
-    //     name: "Doctor Bug",
-    //     description: "Conducts evil experiments",
-    //     image: "ipfs://QmbnMpk9HVTtqYhwF3kL8odj4K5dSRaxdCeXrWTBWqbq13"
-    //   }
-    // );
-    // await setTx9.wait();
+    const setTx9 = await theBugs.setSpeciesData(
+      1,
+      {
+        name: "Doctor Bug",
+        description: "Conducts evil experiments",
+        baseStats: {
+          intelligence: 9,
+          nimbleness: 5,
+          strength: 2,
+          endurance: 2,
+          charisma: 3,
+          talent: 4
+        }
+      }
+    );
+    await setTx9.wait();
 
-    // const setTx10 = await theBugs.setSpeciesData(
-    //   10,
-    //   {
-    //     name: "Rastabug",
-    //     description: "Has red eyes for some reason",
-    //     image: "ipfs://QmRMCW8LRTdWVVTTVm8Pc66Cj3s4mRuwsRBpRuEDLBvr6b"
-    //   }
-    // );
-    // await setTx10.wait();
+    const setTx10 = await theBugs.setSpeciesData(
+      0,
+      {
+        name: "Rastabug",
+        description: "Has red eyes for some reason",
+        baseStats: {
+          intelligence: 3,
+          nimbleness: 3,
+          strength: 4,
+          endurance: 3,
+          charisma: 6,
+          talent: 6
+        }
+      }
+    );
+    await setTx10.wait();
 
     // const setTx11 = await theBugs.setSpeciesData(
     //   11,
@@ -357,12 +389,8 @@ module.exports = {
       url: process.env.MUMBAI_URL || "https://rpc-amoy.polygon.technology",
       accounts: ACCOUNTS
     },
-    goerli: {
-      url: process.env.GOERLI_URL || "none",
-      accounts: ACCOUNTS,
-    },
     sepolia: {
-      url: process.env.SEPOLIA_URL || "https://gateway.tenderly.co/public/sepolia",
+      url: process.env.SEPOLIA_URL || "https://ethereum-sepolia-rpc.publicnode.com",
       accounts: ACCOUNTS
     },
   },
