@@ -5,6 +5,6 @@
 
 ## Current testnet deployment (Sepolia testnet)
 
-TheBugs - [0xc17f073682F586E621044607f935C648eb1b7362](https://sepolia.etherscan.io/address/0xc17f073682F586E621044607f935C648eb1b7362)
+TheBugs - [0x00bbb2004Aff3F09607026acb8056C219044bc62](https://sepolia.etherscan.io/address/0x00bbb2004Aff3F09607026acb8056C219044bc62)
 
-BugMinter - [0xFd24af58bFA729109aF224fed0c8822300aCB972](https://sepolia.etherscan.io/address/0xFd24af58bFA729109aF224fed0c8822300aCB972)
+BugMinter - [0x4a1b4634f6C791e8daA3fDB645B26cfe7192B81f](https://sepolia.etherscan.io/address/0x4a1b4634f6C791e8daA3fDB645B26cfe7192B81f)
