@@ -89,6 +89,10 @@ contract BugMinter is
     }
 
     function _initiateCatch(address catcher, bool premium) private {
+        uint128 existingSeedBlock = catchesInProgress[catcher].randomSeedBlock;
+        if (existingSeedBlock != 0) {
+            require(blockhash(existingSeedBlock) == 0, "BugMinter: catch already in progress");
+        }
         uint128 randomSeedBlock = uint128(block.number + 1);
         catchesInProgress[catcher] = CatchInProgressData(randomSeedBlock, premium);
         if (!premium) {

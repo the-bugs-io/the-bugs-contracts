@@ -5,7 +5,6 @@ import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol"
 import "@openzeppelin/contracts-upgradeable/access/extensions/AccessControlEnumerableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/token/ERC721/ERC721Upgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/token/ERC721/extensions/ERC721EnumerableUpgradeable.sol";
-import "@openzeppelin/contracts-upgradeable/token/ERC721/extensions/ERC721PausableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts/utils/Strings.sol";
@@ -87,7 +86,7 @@ contract TheBugs is
         uint speciesID,
         SpeciesData calldata speciesData
     ) external onlyRole(DATA_SETTER_ROLE) {
-        require(speciesID < SPECIES_COUNT, "TheBugs: invalid spesies ID");
+        require(speciesID < SPECIES_COUNT, "TheBugs: invalid species ID");
         Stats calldata baseStats = speciesData.baseStats;
         require(
             baseStats.intelligence + baseStats.nimbleness + baseStats.strength +
@@ -304,7 +303,7 @@ contract TheBugs is
 
     function _makeBugAttributesJson(BugData storage bug, string memory rarity, uint tokenId) private view returns (string memory) {
         Stats memory stats;
-        if (stats.intelligence == 0) { // if any stat is zero, then the bug is not minted yet, calculate stats to show
+        if (bug.stats.intelligence == 0) { // if any stat is zero, then the bug is not minted yet, calculate stats to show
             stats = calculateStats(tokenId);
         } else {
             stats = bug.stats;

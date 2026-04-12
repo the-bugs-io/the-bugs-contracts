@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: UNLICENSED
-pragma solidity ^0.8.29;
+pragma solidity ^0.8.4;
 
 import "@openzeppelin/contracts/utils/Arrays.sol";
+import "@openzeppelin/contracts/utils/Comparators.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "./TheBugs.sol";
 
@@ -41,6 +42,7 @@ contract BasicRace is
     address[] public players;
     // player => bug
     mapping(address => SelectedBug) selectedBugs;
+    mapping(address => bool) public claimed;
 
     uint8[MAX_PLAYER_COUNT] results; // index is index in players array, the value is resulting place
 
@@ -72,13 +74,16 @@ contract BasicRace is
     }
 
     function selectBug(address contractAddress, uint tokenId) external {
-        // require(raceMaster.isBugContractAllowed(contract), "Race: bug contract not allowed");
         require(block.number < startBlock, "Race: too late");
+        _findIndex(msg.sender, players); // reverts if not a registered player
+        require(TheBugs(contractAddress).ownerOf(tokenId) == msg.sender, "Race: not bug owner");
 
         selectedBugs[msg.sender] = SelectedBug(contractAddress, tokenId);
     }
 
     function claimReward() external {
+        require(!claimed[msg.sender], "Race: already claimed");
+
         if (results[0] == 0) {
             results = _calculateResults();
         }
@@ -89,7 +94,7 @@ contract BasicRace is
 
         uint rewardPercentage;
         if (playerCount == 1) { // return all the money to a single player
-            rewardPercentage == PRECISION;
+            rewardPercentage = PRECISION;
         } else {
             if (place == 1) {
                 rewardPercentage = REWARD_1ST_PLACE;
@@ -106,6 +111,7 @@ contract BasicRace is
         uint totalBet = betAmount * playerCount;
         uint rewardAmount = totalBet * rewardPercentage / PRECISION;
 
+        claimed[msg.sender] = true;
         payable(msg.sender).transfer(rewardAmount);
     }
 
@@ -144,6 +150,10 @@ contract BasicRace is
     }
 
     function calculateBugPower(address contractAddress, uint tokenId) public view returns (uint) {
+        if (contractAddress == address(0)) {
+            return 1;
+        }
+
         uint mainStat;
         uint secondaryStatsSum;
         TheBugs.Stats memory stats = TheBugs(contractAddress).getBugStats(tokenId);
@@ -190,12 +200,15 @@ contract BasicRace is
                 startBlockHash
             );
         }
-        uint[] memory performanceSorted = performance;
+        uint[] memory performanceSorted = new uint[](playerCount);
+        for (uint i = 0; i < playerCount; i++) {
+            performanceSorted[i] = performance[i];
+        }
         performanceSorted.sort(Comparators.gt); // sort in decreasing order
 
         for (uint place = 0; place < playerCount; place++) {
             uint playerIndex = _findIndex(performanceSorted[place], performance);
-            calculatedResults[playerIndex] = uint8(place);
+            calculatedResults[playerIndex] = uint8(place + 1);
         }
     }
 
