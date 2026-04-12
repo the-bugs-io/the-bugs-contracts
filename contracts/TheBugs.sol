@@ -147,6 +147,10 @@ contract TheBugs is
         );
     }
 
+    function getBugStats(uint tokenId) public view returns (Stats memory) {
+        return bugDatas[tokenId].stats;
+    }
+
     function getSpeciesData(uint tokenId) public view returns (SpeciesData memory) {
         return speciesDatas[_getSpeciesId(tokenId)];
     }
